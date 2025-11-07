@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Adotante {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  email       String   @unique
+  telefone    String?
+  morada      String?
+  dataRegisto DateTime @default(now())
+  adocoes     Adocao[]
+}
+
+model Animal {
+  id          Int               @id @default(autoincrement())
+  nome        String
+  especie     String
+  raca        String?
+  idade       Int?
+  estadoSaude String?
+  dataEntrada DateTime          @default(now())
+  disponivel  Boolean           @default(true)
+  adocoes     Adocao[]
+  fotos       Foto[]
+  historico   HistoricoMedico[]
+}
+
+model Foto {
+  id       Int    @id @default(autoincrement())
+  url      String
+  animalId Int
+  animal   Animal @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId], map: "Foto_animalId_fkey")
+}
+
+model HistoricoMedico {
+  id        Int      @id @default(autoincrement())
+  descricao String
+  data      DateTime @default(now())
+  animalId  Int
+  animal    Animal   @relation(fields: [animalId], references: [id], onDelete: Cascade)
+
+  @@index([animalId], map: "HistoricoMedico_animalId_fkey")
+}
+
+model Adocao {
+  id         Int      @id @default(autoincrement())
+  dataPedido DateTime @default(now())
+  estado     String   @default("em análise")
+  adotanteId Int
+  animalId   Int
+  adotante   Adotante @relation(fields: [adotanteId], references: [id])
+  animal     Animal   @relation(fields: [animalId], references: [id])
+
+  @@index([adotanteId], map: "Adocao_adotanteId_fkey")
+  @@index([animalId], map: "Adocao_animalId_fkey")
+}
